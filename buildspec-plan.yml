@@ -1,0 +1,33 @@
+
+version: 0.2
+
+env:
+  variables:
+    TF_VERSION: "1.17.1"
+    TF_IN_AUTOMATION: "true"
+
+phases:
+  install:
+    commands:
+      - curl -fsSLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.17.1/terraform_1.17.1_linux_amd64.zip
+      - unzip -o /tmp/terraform.zip -d /usr/local/bin
+      - terraform version
+
+  pre_build:
+    commands:
+      - terraform init -input=false -no-color
+      - terraform fmt -check -recursive
+      - terraform validate -no-color
+
+  build:
+    commands:
+      - terraform plan -input=false -no-color -out=tfplan
+      - terraform show -no-color tfplan > plan.txt
+
+artifacts:
+  files:
+    - "*.tf"
+    - ".terraform.lock.hcl"
+    - "buildspec-apply.yml"
+    - "tfplan"
+    - "plan.txt"
